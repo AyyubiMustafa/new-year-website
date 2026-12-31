@@ -13,19 +13,37 @@
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"></div>
+<div class="aurora two" aria-hidden="true"></div>
+<div class="ghost-year" id="ghostYear" aria-hidden="true">2027</div>
 <div class="moon" aria-hidden="true"></div>
+
+<button id="soundBtn" type="button" aria-pressed="true" aria-label="Toggle sound">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/>
+    <g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></g>
+  </svg>
+  <span id="soundLabel">Sound on</span>
+</button>
 
 <main>
   <!-- ENTRY -->
   <section id="entryView">
     <p class="eyebrow">The year is about to turn</p>
     <h1>New Year<span class="year" id="entryYear">2027</span></h1>
-    <p class="lede">Enter your name and watch the live countdown. When the clock strikes twelve, the sky is yours.</p>
+    <p class="lede">Enter your name, pick what you are wishing for, and watch the live countdown. When the clock strikes twelve, the sky is yours.</p>
     <form class="card" id="nameForm">
       <label for="nameInput">Your name</label>
       <input id="nameInput" type="text" maxlength="30" autocomplete="name" placeholder="e.g. Ayyubi" />
-      <button class="btn btn-gold" type="submit">Start my countdown ✨</button>
-      <p class="hint">Countdown runs on your own local time — midnight where you are.</p>
+      <label class="theme-label" id="themeLabel">I am wishing for…</label>
+      <div class="chips" role="group" aria-labelledby="themeLabel" id="themeChips">
+        <button class="chip" type="button" data-theme="success" aria-pressed="true">Success</button>
+        <button class="chip" type="button" data-theme="health" aria-pressed="false">Health</button>
+        <button class="chip" type="button" data-theme="family" aria-pressed="false">Family &amp; love</button>
+        <button class="chip" type="button" data-theme="adventure" aria-pressed="false">Adventure</button>
+      </div>
+      <button class="btn btn-gold" type="submit">Start my countdown</button>
+      <p class="hint">Countdown runs on your own local time — midnight where you are. Sound starts when you begin; tap the sky any time for a firework.</p>
     </form>
   </section>
 
@@ -33,8 +51,9 @@
   <section id="countView" class="hidden" aria-live="polite">
     <p class="eyebrow">Counting down to</p>
     <h1><span class="year" id="countYear">2027</span></h1>
-    <p class="greet" style="margin-top:16px">Almost there, <span class="name" id="countName">Friend</span></p>
+    <p class="greet">Almost there, <span class="name" id="countName">Friend</span></p>
     <p class="until">The new year begins in</p>
+    <p class="status" id="statusLine"></p>
 
     <div class="clock" role="timer" aria-label="Time remaining until the new year">
       <div class="unit"><b id="d">0</b><span>Days</span></div>
@@ -49,10 +68,28 @@
     </div>
 
     <p class="wish" id="wishLine"></p>
+    <button class="wish-next" id="wishNextBtn" type="button">Another wish</button>
+
+    <div class="wish-box">
+      <label for="wishInput" id="wishBoxLabel">Make a wish for the new year</label>
+      <div class="wish-row">
+        <input id="wishInput" type="text" maxlength="60" placeholder="e.g. Get my first developer job" />
+        <button class="btn btn-gold" id="releaseBtn" type="button">Release lantern</button>
+      </div>
+      <div class="wish-chips" id="wishChips" aria-live="polite"></div>
+    </div>
+
     <p class="localtime" id="localTime"></p>
 
     <div class="actions">
-      <button class="btn btn-ghost" id="previewBtn" type="button">🎆 Preview the celebration</button>
+      <button class="btn btn-ghost" id="previewBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>
+        Preview the celebration
+      </button>
+      <button class="btn btn-ghost" id="cardBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+        Download greeting card
+      </button>
       <button class="btn btn-ghost" id="changeNameBtn" type="button">Change name</button>
     </div>
   </section>
@@ -64,18 +101,37 @@
     <p class="name-line" id="celebrateName">Friend</p>
     <p class="lede" id="celebrateWish"></p>
     <div class="actions">
-      <button class="btn btn-gold" id="moreFireworks" type="button" style="width:auto;margin-top:0">🎆 More fireworks</button>
+      <button class="btn btn-gold" id="moreFireworks" type="button" style="width:auto;margin-top:0">More fireworks</button>
+      <button class="btn btn-ghost" id="cardBtn2" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+        Download greeting card
+      </button>
       <button class="btn btn-ghost" id="backBtn" type="button">Back to countdown</button>
     </div>
     <p class="hint" id="previewNote"></p>
   </section>
 </main>
 
-<p class="tap-note">Tap anywhere on the sky for a firework</p>
+<p class="tap-note">Tap anywhere on the sky for a firework · move your finger for sparkles</p>
 
 <div class="skyline" aria-hidden="true">
-  <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
-    <path fill="#05071f" d="M0 160V96h70V64h54v32h38V40h64v56h44V78h58v18h40V30l26-18 26 18v66h52V58h60v38h42V44h66v52h48V72h56v24h44V36h62v60h46V66h58v30h40V50h64v46h50V80h56v16h42V42h60v54h48V70h58v26h44V54h62v42h52v64Z"/>
+  <svg viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice">
+    <path fill="#05071f" d="M0 160V96h70V64h54v32h38V40h64v56h44V78h58v18h40V30l26-18 26 18v66h52V58h60v38h42V44h66v52h36V160Z"/>
+    <path fill="#05071f" d="M764 160V72h36V44h66v52h48V72h56v24h44V36h62v60h46V66h58v30h40V50h64v46h50V80h56v16h50v64Z"/>
+    <!-- clock tower -->
+    <rect x="688" y="40" width="64" height="120" fill="#05071f"/>
+    <polygon points="680,42 720,8 760,42" fill="#05071f"/>
+    <rect x="716" y="0" width="8" height="12" fill="#05071f"/>
+    <circle cx="720" cy="72" r="24" fill="#fff7e6" stroke="#f6c453" stroke-width="3"/>
+    <g stroke="#8a6a1f" stroke-width="2" stroke-linecap="round">
+      <line x1="720" y1="52" x2="720" y2="57"/><line x1="720" y1="87" x2="720" y2="92"/>
+      <line x1="700" y1="72" x2="705" y2="72"/><line x1="735" y1="72" x2="740" y2="72"/>
+    </g>
+    <line id="hourHand" x1="720" y1="72" x2="720" y2="60" stroke="#2a1a00" stroke-width="4.5" stroke-linecap="round"/>
+    <line id="minHand" x1="720" y1="72" x2="720" y2="55" stroke="#2a1a00" stroke-width="3" stroke-linecap="round"/>
+    <line id="secHand" x1="720" y1="78" x2="720" y2="53" stroke="#e05252" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="720" cy="72" r="3" fill="#2a1a00"/>
+    <rect x="708" y="112" width="24" height="48" rx="12" fill="#f6c453" opacity=".28"/>
     <g fill="#f6c453" opacity=".9">
       <rect x="86" y="76" width="7" height="9"/><rect x="104" y="92" width="7" height="9" opacity=".5"/>
       <rect x="224" y="56" width="7" height="9"/><rect x="244" y="78" width="7" height="9" opacity=".55"/>
